@@ -195,7 +195,7 @@ def stato_cluster():
             col_nome, col_stato, col_azione = st.columns([3, 2, 2])
             col_nome.write(f"**{c['Service']}** `{c['Name'].removeprefix('parameter-server-')}`")
             col_stato.write("🟢 attivo" if attivo else "⚪ terminato")
-            if attivo and col_azione.button("💥 Uccidi", key=f"kill-{c['Name']}"):
+            if attivo and col_azione.button("kill", key=f"kill-{c['Name']}"):
                 docker("kill", c["Name"])               # guasto improvviso, come uno spegnimento
             if not attivo and not finito and c["Service"] == "server" and \
                     col_azione.button("🔄 Riavvia", key="riavvia"):
@@ -230,12 +230,15 @@ def scheda_cluster():
     elastico = c4.checkbox("Elastico (prosegue se un worker muore)", value=True)
     avvia, ferma = st.columns(2)
     if avvia.button("▶ Avvia cluster", type="primary", width="stretch"):
-        docker("compose", "down", "-v")              # -v: cancella anche il vecchio checkpoint
-        # --build ricostruisce l'immagine solo se il codice è cambiato (altrimenti usa la cache)
-        esito = docker("compose", "up", "-d", "--build", env={"WORKER": str(n_worker), "MODALITA": modalita,
-                                                    "EPOCHE": str(epoche), "ELASTICO": "1" if elastico else "0"})
+        with st.spinner("Avvio del cluster… la prima volta costruisce l'immagine e può richiedere alcuni minuti"):
+            docker("compose", "down", "-v")          # -v: cancella anche il vecchio checkpoint
+            # --build ricostruisce l'immagine solo se il codice è cambiato (altrimenti usa la cache)
+            esito = docker("compose", "up", "-d", "--build", env={"WORKER": str(n_worker), "MODALITA": modalita,
+                                                        "EPOCHE": str(epoche), "ELASTICO": "1" if elastico else "0"})
         if esito.returncode:
-            st.error(esito.stderr)
+            st.error(esito.stderr or esito.stdout)
+        else:
+            st.toast("Cluster avviato")
     if ferma.button("■ Ferma e rimuovi i container", width="stretch"):
         docker("compose", "down", "-v")
     stato_cluster()
