@@ -1,0 +1,32 @@
+name: parameter-server          # nomi fissi: parameter-server-worker-1, -2, ...
+# Sistema distribuito: 1 parameter server + N worker, ognuno nel suo container.
+# Avvio:    docker compose up --build        Ripartire da zero: docker compose down -v
+# Varianti: MODALITA=asincrona docker compose up      WORKER=2 docker compose up
+services:
+  server:
+    build: .
+    command: python nodo_server.py
+    init: true                    # chiusura rapida con docker stop
+    environment:
+      WORKER: ${WORKER:-4}
+      MODALITA: ${MODALITA:-sincrona}
+      ELASTICO: ${ELASTICO:-1}
+      EPOCHE: ${EPOCHE:-2}
+      CHECKPOINT: ${CHECKPOINT-checkpoint/server.pt}   # CHECKPOINT= (vuoto) per disattivarlo
+    volumes:
+      - checkpoint:/app/checkpoint     # volume Docker: il checkpoint sopravvive se il container muore
+
+  worker:
+    build: .
+    command: python nodo_worker.py
+    init: true
+    depends_on: [server]
+    deploy:
+      replicas: ${WORKER:-4}      # tanti container worker quanti ne attende il server
+    environment:
+      SERVER: server              # i container si trovano per nome sulla rete di compose
+      RITARDO: ${RITARDO:-0}      # secondi di attesa aggiuntivi a ogni passo
+      LENTO: ${LENTO:-}           # es. LENTO=0: il worker 0 diventa uno straggler
+
+volumes:
+  checkpoint:                     # si cancella con: docker compose down -v
