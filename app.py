@@ -119,7 +119,7 @@ def immagine(file, didascalia):
     if os.path.exists(file):
         st.image(file, caption=didascalia, width="stretch")
     else:
-        st.info(f"Manca {file}: vedi il README, sezione «Prima della presentazione».")
+        st.info(f"Manca {file}: vedi il README, sezione «Tutti gli esperimenti con un solo comando».")
 
 
 def scheda_risultati():
