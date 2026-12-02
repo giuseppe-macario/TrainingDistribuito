@@ -1,0 +1,53 @@
+# Genera la documentazione HTML del codice con pdoc e la pubblica su GitHub Pages.
+# Avvio manuale: scheda "Actions" del repository → "Documentazione" → "Run workflow".
+# Prima volta: Settings → Pages → Source: "GitHub Actions".
+name: Documentazione
+
+on:
+  workflow_dispatch:            # solo avvio manuale
+
+permissions:
+  contents: read                # leggere il codice del repository
+  pages: write                  # pubblicare su GitHub Pages
+  id-token: write               # dimostrare a Pages che la pubblicazione viene da questo workflow
+
+concurrency:                    # una sola pubblicazione alla volta
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  genera:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Scarica il codice del repository
+        uses: actions/checkout@v6
+
+      - name: Installa Python 3.12
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      # pdoc importa i moduli per leggerne la documentazione: servono tutte le librerie del progetto
+      - name: Installa le dipendenze
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install --use-pep517 -r requirements.txt
+
+      - name: Genera la documentazione HTML
+        run: pdoc -o docs --footer-text "Training distribuito per la NER" ./*.py
+
+      - name: Prepara i file per GitHub Pages
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs
+
+  pubblica:
+    needs: genera               # parte solo se la generazione è andata a buon fine
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pubblicazione.outputs.page_url }}
+    steps:
+      - name: Pubblica su GitHub Pages
+        id: pubblicazione
+        uses: actions/deploy-pages@v4
