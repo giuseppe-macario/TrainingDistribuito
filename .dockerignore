@@ -1,0 +1,7 @@
+__pycache__/
+risultati/
+dati_conll/
+docs/
+.devcontainer/
+.github/
+.git/
