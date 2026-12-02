@@ -1,5 +1,8 @@
 [client]
 toolbarMode = "minimal"     # nasconde il pulsante "Deploy" (inutile in presentazione)
 
+[runner]
+magicEnabled = false        # non mostra sulla pagina le stringhe isolate (le docstring delle costanti)
+
 [browser]
 gatherUsageStats = false
