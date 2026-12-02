@@ -206,4 +206,4 @@ Codespaces apre da solo una nuova scheda del browser; se non succede, apri il pa
 | ② Risultati | tabella, speedup, qualità nel tempo, worker lento, guasti | tutti gli esperimenti | si commentano |
 | ③ Cluster Docker dal vivo | server e worker in container, F1 in tempo reale | le immagini Docker | avvio, guasto di un worker, guasto e ripresa del server |
 
-Nella scheda ③ i pulsanti **💥 Uccidi** e **🔄 Riavvia** eseguono `docker kill` e `docker compose start` sui container, e il grafico si aggiorna ogni 2 secondi.
+Nella scheda ③ i pulsanti **kill** e **🔄 Riavvia** eseguono `docker kill` e `docker compose start` sui container, e il grafico si aggiorna ogni 2 secondi.
