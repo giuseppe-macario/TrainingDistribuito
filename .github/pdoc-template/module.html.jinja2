@@ -1,0 +1,32 @@
+{#
+Pagine dei moduli: stesso tema di pdoc, con titolo descrittivo, meta description presa
+dalla prima riga della docstring, e canonical.
+Estende il template standard di pdoc: cambia solo i blocchi qui sotto.
+#}
+{% set base_url = "https://giuseppe-macario.github.io/TrainingDistribuito/" %}
+{% extends "default/module.html.jinja2" %}
+
+{% block title %}{{ module.modulename }} – TrainingDistribuito: training distribuito per la NER{% endblock %}
+
+{% block head %}
+    {% set summary = (module.docstring or "").strip().split("\n")[0] | replace("`", "") %}
+    <meta name="description" content="Modulo {{ module.modulename }} di TrainingDistribuito (training distribuito per la NER). {{ summary }}">
+    <meta name="author" content="Giuseppe Macario">
+    <link rel="canonical" href="{{ base_url }}{{ module.modulename.replace(".","/") }}.html">
+{% endblock %}
+
+{# Pulsante per tornare all'indice, con l'etichetta in italiano (tutti i moduli sono di primo livello). #}
+{% block module_list_link %}
+    <a class="pdoc-button module-list-button" href="index.html">
+        {% include "resources/box-arrow-in-left.svg" %}
+        &nbsp;Indice dei moduli
+    </a>
+{% endblock %}
+
+{# Come il blocco standard, ma senza role="searchbox", superfluo per un input di tipo search. #}
+{% block search_box %}
+    {% if search and all_modules|length > 1 %}
+        <input type="search" placeholder="Cerca..." aria-label="Cerca nella documentazione"
+               pattern=".+" required>
+    {% endif %}
+{% endblock %}
