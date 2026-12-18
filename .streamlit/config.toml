@@ -1,0 +1,10 @@
+# Configurazione dell'interfaccia grafica (streamlit run app.py)
+
+[client]
+# Barra degli strumenti ridotta: nasconde il pulsante "Deploy" e le opzioni per sviluppatori
+toolbarMode = "viewer"
+
+[runner]
+# Disattiva la "magia" di Streamlit, che mostrerebbe nella pagina le stringhe isolate,
+# come le docstring dei moduli e delle funzioni
+magicEnabled = false
