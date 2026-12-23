@@ -1,0 +1,6 @@
+__pycache__/
+docs/
+risultati/
+dati_conll/
+log_esperimenti.txt
+.DS_Store
