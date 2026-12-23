@@ -1,0 +1,9 @@
+/*
+Regole aggiunte al tema di pdoc, in tutte le pagine (indice compreso).
+pdoc rende "block" tutti i link della barra laterale (nav.pdoc a { display: block; }),
+così le voci dei moduli occupano tutta la larghezza: nel footer i link andrebbero
+ciascuno su una riga. Qui tornano in linea, sulla stessa riga di "©" e "·".
+*/
+nav.pdoc footer a {
+    display: inline;
+}
