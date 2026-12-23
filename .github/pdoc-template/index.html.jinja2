@@ -1,0 +1,121 @@
+{#
+Indice della documentazione (index.html): stesso tema di pdoc, con la barra laterale dei moduli
+e la ricerca, ma con la presentazione del progetto al posto della pagina vuota con il solo logo.
+Estende il template standard di pdoc: cambia solo i blocchi qui sotto.
+#}
+{% set base_url = "https://giuseppe-macario.github.io/TrainingDistribuito/" %}
+{% set repo_url = "https://github.com/giuseppe-macario/TrainingDistribuito" %}
+{% set page_title = "TrainingDistribuito – Training distribuito per la NER con parameter server e all-reduce" %}
+{% set page_description = "Training distribuito di una BiLSTM per la Named Entity Recognition su CoNLL-2003 con PyTorch: parameter server sincrono e asincrono, all-reduce, versione Docker. Documentazione del codice." %}
+{% extends "default/index.html.jinja2" %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block head %}
+    <meta name="description" content="{{ page_description }}">
+    <meta name="author" content="Giuseppe Macario">
+    <link rel="canonical" href="{{ base_url }}">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="{{ page_title }}">
+    <meta property="og:description" content="{{ page_description }}">
+    <meta property="og:url" content="{{ base_url }}">
+    <meta property="og:locale" content="it_IT">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:site" content="@gius_macario">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareSourceCode",
+      "name": "TrainingDistribuito",
+      "description": "{{ page_description }}",
+      "url": "{{ base_url }}",
+      "codeRepository": "{{ repo_url }}",
+      "programmingLanguage": "Python",
+      "runtimePlatform": "PyTorch",
+      "inLanguage": "it",
+      "keywords": ["training distribuito", "parameter server", "all-reduce", "NER", "BiLSTM", "CoNLL-2003", "PyTorch", "Docker"],
+      "author": {"@type": "Person", "@id": "https://giuseppe-macario.github.io/#person",
+                 "name": "Giuseppe Macario", "url": "https://giuseppe-macario.github.io/"}
+    }
+    </script>
+{% endblock %}
+
+{% block style %}
+    {{ super() | safe }}
+    <style>
+        main.pdoc.presentazione { padding-top: 0; }
+        .presentazione h1 { font-size: 2.2rem; margin: 0 0 .5rem; }
+        .presentazione .lead { font-size: 1.15rem; margin: 0 0 1rem; }
+        .presentazione h2 { margin-top: 2rem; }
+        .presentazione ul { padding-left: 1.25rem; }
+        .presentazione li { margin: .3rem 0; }
+        .presentazione dl.moduli { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1.25rem; }
+        .presentazione dl.moduli dt { font-family: var(--code-font, monospace); }
+        .presentazione dl.moduli dd { margin: 0; color: var(--muted); }
+        @media (max-width: 600px) {
+            .presentazione dl.moduli { grid-template-columns: 1fr; }
+            .presentazione dl.moduli dd { margin-bottom: .6rem; }
+        }
+    </style>
+{% endblock %}
+
+{% block nav %}
+    <h2>Moduli</h2>
+    <ul>
+        {% for submodule in all_modules if "._" not in submodule and not submodule.startswith("_") %}
+            <li><a href="{{ submodule.replace(".","/") }}.html">{{ submodule }}</a></li>
+        {% endfor %}
+    </ul>
+    {# Lo stesso footer in fondo alla barra laterale delle pagine dei moduli. #}
+    <footer>© <a href="https://giuseppe-macario.github.io/">Giuseppe Macario</a> · <a href="https://github.com/giuseppe-macario/TrainingDistribuito/blob/main/LICENSE">MIT license</a></footer>
+{% endblock %}
+
+{% block content %}
+    <header class="pdoc">
+        {{ self.logo() }}
+        {% if search %}
+            <input type="search" placeholder="Cerca nella documentazione..." aria-label="Cerca nella documentazione">
+        {% endif %}
+    </header>
+    <main class="pdoc presentazione">
+        <h1>TrainingDistribuito</h1>
+        <p class="lead">
+            Training distribuito di una rete neurale per la <strong>Named Entity Recognition</strong> (NER):
+            una BiLSTM addestrata da zero con PyTorch sul dataset CoNLL-2003, con l'addestramento
+            suddiviso tra più worker.
+        </p>
+
+        <h2>Tre schemi di comunicazione</h2>
+        <ul>
+            <li><strong>Parameter server sincrono</strong>: il server attende i gradienti di tutti i worker e li media.</li>
+            <li><strong>Parameter server asincrono</strong>: il server aggiorna i pesi a ogni gradiente ricevuto, senza attendere i worker più lenti.</li>
+            <li><strong>All-reduce</strong> con <code>torch.distributed</code>: nessun server centrale, i processi si scambiano direttamente i gradienti.</li>
+        </ul>
+
+        <h2>Due versioni dello stesso sistema</h2>
+        <ul>
+            <li><strong>Locale</strong>: server e worker sono processi Python sulla stessa macchina, collegati da Pipe; è la versione usata per le misure.</li>
+            <li><strong>Distribuita</strong>: ogni nodo è un container Docker con socket TCP, avviato con <code>docker compose</code>, con gestione dei guasti dei worker (elasticità) e del server (checkpoint).</li>
+        </ul>
+
+        <h2>Che cosa si misura</h2>
+        <ul>
+            <li>Tempo per epoca, throughput, speedup ed efficienza con 1, 2 e 4 worker.</li>
+            <li>Quota del tempo spesa nel calcolo rispetto a comunicazione e attesa.</li>
+            <li>Staleness dei gradienti nella modalità asincrona.</li>
+            <li>Precisione, richiamo e F1 a livello di entità, con le metriche ufficiali di CoNLL.</li>
+        </ul>
+
+        <h2>Moduli</h2>
+        <dl class="moduli">
+            {% for name in all_modules if "._" not in name and not name.startswith("_") %}
+                {% set doc = all_modules[name].docstring or "" %}
+                <dt><a href="{{ name.replace(".","/") }}.html">{{ name }}</a></dt>
+                <dd>{{ doc.strip().split("\n")[0] | replace("`", "") }}</dd>
+            {% endfor %}
+        </dl>
+    </main>
+    {% if search %}
+        {% include "search.html.jinja2" %}
+    {% endif %}
+{% endblock %}
